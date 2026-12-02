@@ -5,6 +5,7 @@ import { useState } from 'react';
 import {
   Alert,
   FlatList,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
@@ -15,28 +16,35 @@ import {
 import Avatar from '@/components/Avatar';
 import { COLORS, FONT_SIZES, SPACING } from '@/constants/theme';
 import { useAppStore } from '@/store/AppStore';
+import { USERNAME_PATTERN, USERNAME_RULES } from '@/store/Auth';
 import { pickImage } from '@/utils/pickImage';
 
 const GRID_COLUMNS = 3;
 const GRID_GAP = 2;
-const EARLIEST_YEAR = 1900;
+const EARLIEST_YEAR = 1950; // matches the climbing_since check in supabase/schema.sql
 
 export default function Profile() {
   const router = useRouter();
   const { width } = useWindowDimensions();
-  const { currentUser, posts, updateProfile } = useAppStore();
+  const { currentUser, posts, updateProfile, updateAvatar, signOut } = useAppStore();
 
   const [editing, setEditing] = useState(false);
   const [username, setUsername] = useState(currentUser.username);
   const [bio, setBio] = useState(currentUser.bio);
   const [year, setYear] = useState(String(currentUser.climbingSince));
+  const [saving, setSaving] = useState(false);
 
   const myPosts = posts.filter((p) => p.userId === currentUser.id);
   const tileSize = (width - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
 
   const changeAvatar = async () => {
     const uri = await pickImage([1, 1]);
-    if (uri) updateProfile({ avatarUri: uri });
+    if (!uri) return;
+    try {
+      await updateAvatar(uri);
+    } catch (e) {
+      Alert.alert("Couldn't update your photo", (e as Error).message);
+    }
   };
 
   const startEditing = () => {
@@ -46,19 +54,38 @@ export default function Profile() {
     setEditing(true);
   };
 
-  const save = () => {
+  const save = async () => {
     const parsedYear = Number(year);
     const thisYear = new Date().getFullYear();
     if (!Number.isInteger(parsedYear) || parsedYear < EARLIEST_YEAR || parsedYear > thisYear) {
       Alert.alert('Invalid year', `Enter a year between ${EARLIEST_YEAR} and ${thisYear}.`);
       return;
     }
-    if (!username.trim()) {
-      Alert.alert('Username required', 'Your username cannot be empty.');
+    const cleanUsername = username.trim().toLowerCase();
+    if (!USERNAME_PATTERN.test(cleanUsername)) {
+      Alert.alert('Invalid username', `Usernames are ${USERNAME_RULES}.`);
       return;
     }
-    updateProfile({ username: username.trim(), bio: bio.trim(), climbingSince: parsedYear });
-    setEditing(false);
+    setSaving(true);
+    try {
+      await updateProfile({ username: cleanUsername, bio: bio.trim(), climbingSince: parsedYear });
+      setEditing(false);
+    } catch (e) {
+      Alert.alert("Couldn't save your profile", (e as Error).message);
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const confirmSignOut = () => {
+    if (Platform.OS === 'web') {
+      signOut();
+      return;
+    }
+    Alert.alert('Sign out?', undefined, [
+      { text: 'Cancel', style: 'cancel' },
+      { text: 'Sign out', style: 'destructive', onPress: signOut },
+    ]);
   };
 
   const header = (
@@ -76,10 +103,10 @@ export default function Profile() {
           <TextInput
             style={styles.input}
             value={username}
-            onChangeText={setUsername}
+            onChangeText={(t) => setUsername(t.toLowerCase())}
             autoCapitalize="none"
             autoCorrect={false}
-            maxLength={30}
+            maxLength={24}
           />
           <Text style={styles.label}>Climbing since</Text>
           <TextInput
@@ -104,8 +131,8 @@ export default function Profile() {
             <Pressable style={[styles.button, styles.buttonSecondary]} onPress={() => setEditing(false)}>
               <Text style={styles.buttonSecondaryText}>Cancel</Text>
             </Pressable>
-            <Pressable style={styles.button} onPress={save}>
-              <Text style={styles.buttonText}>Save</Text>
+            <Pressable style={[styles.button, saving && styles.saving]} onPress={save} disabled={saving}>
+              <Text style={styles.buttonText}>{saving ? 'Saving...' : 'Save'}</Text>
             </Pressable>
           </View>
         </View>
@@ -140,6 +167,9 @@ export default function Profile() {
               <Text style={styles.buttonText}>Log a Climb</Text>
             </Pressable>
           </View>
+          <Pressable onPress={confirmSignOut} hitSlop={8}>
+            <Text style={styles.signOut}>Sign out</Text>
+          </Pressable>
         </>
       )}
 
@@ -184,6 +214,14 @@ export default function Profile() {
 }
 
 const styles = StyleSheet.create({
+  saving: {
+    opacity: 0.6,
+  },
+  signOut: {
+    color: COLORS.textMuted,
+    fontSize: FONT_SIZES.sm,
+    marginTop: SPACING.md,
+  },
   container: {
     flex: 1,
     backgroundColor: COLORS.background,

@@ -1,15 +1,17 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { FlatList, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import Avatar from '@/components/Avatar';
 import TierBadge from '@/components/TierBadge';
 import { LEADERBOARD_SIZE, POINTS_PER_GRADE, POINTS_PER_POST, TIERS } from '@/constants/ranks';
 import { COLORS, FONT_SIZES, FONTS, SPACING } from '@/constants/theme';
 import { type LeaderboardEntry, useLeaderboard } from '@/services/leaderboard';
+import { useAppStore } from '@/store/AppStore';
 
 // Gold, silver, bronze for the top three positions.
 const PODIUM_COLORS = ['#E3C04B', '#C9CCD1', '#C58A5A'];
 
 export default function Ranked() {
   const board = useLeaderboard();
+  const { refreshing, refresh } = useAppStore();
   const { me } = board;
 
   const title = board.scopeTier ? `${board.scopeTier.name} Top ${LEADERBOARD_SIZE}` : `Top ${LEADERBOARD_SIZE} Climbers`;
@@ -87,6 +89,9 @@ export default function Ranked() {
 
   return (
     <FlatList
+      refreshControl={
+        <RefreshControl refreshing={refreshing} onRefresh={refresh} tintColor={COLORS.textMuted} />
+      }
       style={styles.container}
       contentContainerStyle={styles.content}
       data={board.entries}

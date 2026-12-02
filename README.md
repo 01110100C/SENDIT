@@ -153,6 +153,7 @@ SendIt/
     │   │   └── ranked.tsx    Monthly leaderboard
     │   ├── api/coach+api.ts  Server route: training coach chat (calls OpenAI)
     │   ├── create-climb.tsx  Log a climb (opens as a modal)
+    │   ├── sign-in.tsx       Sign in / create account
     │   └── post/[id].tsx     Single climb with all comments
     ├── components/           Reusable UI (PostCard, Avatar, TopNavBar, GymMap, ...)
     ├── constants/theme.ts    Colors, spacing, font sizes, grade lists
@@ -160,7 +161,9 @@ SendIt/
     ├── services/coach.ts     Training coach client (talks to /api/coach)
     ├── services/gyms.ts      Zip code lookup and climbing gym search
     ├── services/leaderboard.ts  Monthly scores and leaderboard
-    ├── store/AppStore.tsx    App data and actions
+    ├── services/supabase.ts  Supabase client and photo uploads
+    ├── store/Auth.tsx        Login session
+    ├── store/AppStore.tsx    App data and actions (loads and saves to Supabase)
     └── utils/pickImage.ts    Photo library picker helper
 ```
 
@@ -183,3 +186,21 @@ SendIt uses Supabase for its backend:
 | `comments` | `id`, `post_id`, `user_id`, `text`, `created_at` |
 
 Row Level Security ensures users can only edit their own profile, posts, likes, and comments.
+
+### Setting up Supabase
+
+1. Create a project at [supabase.com](https://supabase.com/dashboard)
+2. In **SQL Editor**, paste and run [`SendIt/supabase/schema.sql`](SendIt/supabase/schema.sql). It creates the tables, security rules, the sign-up trigger that makes each user's profile, and the `post-images` and `avatars` photo buckets. It is safe to run again after changes.
+3. Click **Connect** at the top of the project page and copy the Project URL and publishable key into `SendIt/.env.local`:
+
+   ```
+   EXPO_PUBLIC_SUPABASE_URL=https://<project-id>.supabase.co
+   EXPO_PUBLIC_SUPABASE_ANON_KEY=sb_publishable_...
+   ```
+
+   Use the bare project URL, without `/rest/v1`. Never put the secret (`service_role`) key in the app.
+4. Restart `npm start`
+
+For quicker testing, turn off **Authentication → Sign In / Providers → Email → Confirm email**; turn it back on before launch.
+
+The app code that talks to Supabase is in `src/services/supabase.ts` (client and photo uploads), `src/store/Auth.tsx` (login session), and `src/store/AppStore.tsx` (loading and saving data).

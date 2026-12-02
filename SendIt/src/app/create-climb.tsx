@@ -3,6 +3,8 @@ import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
+  ActivityIndicator,
+  Alert,
   KeyboardAvoidingView,
   Platform,
   Pressable,
@@ -28,9 +30,10 @@ export default function CreateClimb() {
   const [grade, setGrade] = useState('');
   const [location, setLocation] = useState('');
   const [notes, setNotes] = useState('');
+  const [saving, setSaving] = useState(false);
 
   const grades = climbType === 'boulder' ? BOULDER_GRADES : ROUTE_GRADES;
-  const canSubmit = title.trim().length > 0 && grade.length > 0;
+  const canSubmit = title.trim().length > 0 && grade.length > 0 && !saving;
 
   const choosePhoto = async () => {
     const uri = await pickImage([4, 5]);
@@ -42,16 +45,22 @@ export default function CreateClimb() {
     setGrade('');
   };
 
-  const submit = () => {
+  const submit = async () => {
     if (!canSubmit) return;
-    createPost({
-      imageUri,
-      title: title.trim(),
-      grade,
-      location: location.trim(),
-      notes: notes.trim(),
-    });
-    router.back();
+    setSaving(true);
+    try {
+      await createPost({
+        imageUri,
+        title: title.trim(),
+        grade,
+        location: location.trim(),
+        notes: notes.trim(),
+      });
+      router.back();
+    } catch (e) {
+      Alert.alert("Couldn't post your climb", (e as Error).message);
+      setSaving(false);
+    }
   };
 
   return (
@@ -146,7 +155,11 @@ export default function CreateClimb() {
           onPress={submit}
           disabled={!canSubmit}
         >
-          <Text style={styles.submitText}>Post Climb</Text>
+          {saving ? (
+            <ActivityIndicator color={COLORS.onPrimary} />
+          ) : (
+            <Text style={styles.submitText}>Post Climb</Text>
+          )}
         </Pressable>
       </ScrollView>
     </KeyboardAvoidingView>

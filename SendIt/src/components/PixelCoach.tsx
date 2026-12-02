@@ -1,7 +1,7 @@
 // Pixel-art climbing coach for the Train tab: beanie, baggy tee, baggy jogger-cuff
 // climbing pants, and climbing shoes. Drawn with plain Views (no image assets),
 // so it stays crisp at any size. Edit the SPRITE grid to change the look.
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, View } from 'react-native';
 
 // One character per pixel; '.' is transparent. Every row must be the same width.
@@ -73,7 +73,7 @@ type Props = {
 };
 
 export function PixelCoach({ pixel = 3, busy = false }: Props) {
-  const bob = useRef(new Animated.Value(0)).current;
+  const [bob] = useState(() => new Animated.Value(0));
 
   useEffect(() => {
     const duration = busy ? 220 : 700;
