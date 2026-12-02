@@ -111,13 +111,13 @@ export default function Finder() {
             <Text style={styles.resultsTitle}>
               {gyms.length} {gyms.length === 1 ? 'gym' : 'gyms'} near {place.label}
             </Text>
-          ) : null
+          ) : undefined
         }
         ListEmptyComponent={<EmptyState status={status} error={error} place={place} />}
         ListFooterComponent={
           status === 'done' && gymDataSource === 'OpenStreetMap' ? (
             <Text style={styles.attribution}>Gym data © OpenStreetMap contributors</Text>
-          ) : null
+          ) : undefined
         }
         renderItem={({ item }) => (
           <GymRow gym={item} selected={item.id === selectedId} onPress={() => selectGym(item.id)} />

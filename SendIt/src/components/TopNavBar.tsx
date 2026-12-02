@@ -4,7 +4,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { COLORS, FONTS, SPACING } from '@/constants/theme';
 
 /** Navigation bar shown at the top of the tab screens: logo on the left, tabs on the right. */
-export default function TopNavBar({ state, descriptors, navigation }: BottomTabBarProps) {
+export default function TopNavBar({ state, descriptors, emitter, navigateToTab }: BottomTabBarProps) {
   const insets = useSafeAreaInsets();
 
   return (
@@ -19,13 +19,13 @@ export default function TopNavBar({ state, descriptors, navigation }: BottomTabB
           const label = options.title ?? route.name;
 
           const onPress = () => {
-            const event = navigation.emit({
+            const event = emitter.emit({
               type: 'tabPress',
               target: route.key,
               canPreventDefault: true,
             });
             if (!focused && !event.defaultPrevented) {
-              navigation.navigate(route.name, route.params);
+              navigateToTab(route.key);
             }
           };
 
