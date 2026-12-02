@@ -1,31 +1,28 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import {
   Alert,
   FlatList,
+  KeyboardAvoidingView,
   Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
-  useWindowDimensions,
   View,
 } from 'react-native';
 import Avatar from '@/components/Avatar';
+import PostCard from '@/components/PostCard';
 import { COLORS, FONT_SIZES, SPACING } from '@/constants/theme';
 import { useAppStore } from '@/store/AppStore';
 import { USERNAME_PATTERN, USERNAME_RULES } from '@/store/Auth';
 import { pickImage } from '@/utils/pickImage';
 
-const GRID_COLUMNS = 3;
-const GRID_GAP = 2;
 const EARLIEST_YEAR = 1950; // matches the climbing_since check in supabase/schema.sql
 
 export default function Profile() {
   const router = useRouter();
-  const { width } = useWindowDimensions();
   const { currentUser, posts, updateProfile, updateAvatar, signOut } = useAppStore();
 
   const [editing, setEditing] = useState(false);
@@ -35,7 +32,6 @@ export default function Profile() {
   const [saving, setSaving] = useState(false);
 
   const myPosts = posts.filter((p) => p.userId === currentUser.id);
-  const tileSize = (width - GRID_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS;
 
   const changeAvatar = async () => {
     const uri = await pickImage([1, 1]);
@@ -178,38 +174,22 @@ export default function Profile() {
   );
 
   return (
-    <FlatList
+    <KeyboardAvoidingView
       style={styles.container}
-      data={myPosts}
-      keyExtractor={(p) => p.id}
-      numColumns={GRID_COLUMNS}
-      columnWrapperStyle={{ gap: GRID_GAP }}
-      contentContainerStyle={{ gap: GRID_GAP, paddingBottom: SPACING.lg }}
-      ListHeaderComponent={header}
-      keyboardShouldPersistTaps="handled"
-      ListEmptyComponent={
-        <Text style={styles.empty}>You haven't posted any climbs yet.</Text>
-      }
-      renderItem={({ item }) => (
-        <Pressable
-          style={{ width: tileSize, height: tileSize }}
-          onPress={() => router.push({ pathname: '/post/[id]', params: { id: item.id } })}
-        >
-          {item.imageUri ? (
-            <Image source={{ uri: item.imageUri }} style={styles.tileImage} contentFit="cover" />
-          ) : (
-            <View style={[styles.tileImage, styles.tilePlaceholder]}>
-              <Text style={styles.tileTitle} numberOfLines={2}>
-                {item.title}
-              </Text>
-            </View>
-          )}
-          <View style={styles.tileGrade}>
-            <Text style={styles.tileGradeText}>{item.grade}</Text>
-          </View>
-        </Pressable>
-      )}
-    />
+      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      keyboardVerticalOffset={100}
+    >
+      <FlatList
+        data={myPosts}
+        keyExtractor={(p) => p.id}
+        renderItem={({ item }) => <PostCard post={item} />}
+        ListHeaderComponent={header}
+        contentContainerStyle={styles.list}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+        ListEmptyComponent={<Text style={styles.empty}>You haven&apos;t posted any climbs yet.</Text>}
+      />
+    </KeyboardAvoidingView>
   );
 }
 
@@ -225,6 +205,9 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: COLORS.background,
+  },
+  list: {
+    paddingBottom: SPACING.lg,
   },
   header: {
     alignItems: 'center',
@@ -347,34 +330,5 @@ const styles = StyleSheet.create({
     textAlign: 'center',
     color: COLORS.textMuted,
     marginTop: SPACING.lg,
-  },
-  tileImage: {
-    width: '100%',
-    height: '100%',
-  },
-  tilePlaceholder: {
-    backgroundColor: COLORS.surface,
-    alignItems: 'center',
-    justifyContent: 'center',
-    padding: SPACING.sm,
-  },
-  tileTitle: {
-    color: COLORS.text,
-    fontWeight: '700',
-    textAlign: 'center',
-  },
-  tileGrade: {
-    position: 'absolute',
-    top: 4,
-    left: 4,
-    backgroundColor: COLORS.primary,
-    borderRadius: 4,
-    paddingHorizontal: 4,
-    paddingVertical: 1,
-  },
-  tileGradeText: {
-    fontSize: 10,
-    fontWeight: '700',
-    color: COLORS.onPrimary,
   },
 });
