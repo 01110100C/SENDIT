@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { useState } from 'react';
 import {
   ActivityIndicator,
@@ -10,7 +11,6 @@ import {
   TextInput,
   View,
 } from 'react-native';
-import { PixelCoach } from '@/components/PixelCoach';
 import { COLORS, FONT_SIZES, FONTS, SPACING } from '@/constants/theme';
 import { supabase } from '@/services/supabase';
 import { useAppStore } from '@/store/AppStore';
@@ -103,8 +103,12 @@ export default function SignIn() {
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
-        <PixelCoach pixel={5} />
-        <Text style={styles.logo}>SendIt</Text>
+        <Image
+          source={require('../../assets/images/logo.png')}
+          style={styles.logo}
+          contentFit="contain"
+          accessibilityLabel="Send It: climb, track, send"
+        />
         <Text style={styles.subtitle}>
           {signingUp ? 'Create your climber account' : 'Welcome back, climber'}
         </Text>
@@ -186,11 +190,13 @@ const styles = StyleSheet.create({
     padding: SPACING.lg,
     gap: SPACING.md,
   },
+  // Dark-background version of the Send It logo (720x424). Never wider than 260pt or
+  // 70% of the screen, so it leaves room for the form on small phones.
   logo: {
-    fontFamily: FONTS.logo,
-    fontSize: 28,
-    color: COLORS.primary,
-    marginTop: SPACING.sm,
+    width: '70%',
+    maxWidth: 260,
+    aspectRatio: 720 / 424,
+    marginBottom: SPACING.sm,
   },
   title: {
     fontFamily: FONTS.retro,
