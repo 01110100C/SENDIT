@@ -1,45 +1,42 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
-import Avatar from '@/components/Avatar';
-import { COLORS, SPACING } from '@/constants/theme';
-import { useAppStore } from '@/store/AppStore';
+import { Pressable, StyleSheet, Text } from 'react-native';
+import { COLORS, FONT_SIZES, FONT_WEIGHTS, SPACING } from '@/constants/theme';
 
 export default function CreatePostPrompt() {
   const router = useRouter();
-  const { currentUser } = useAppStore();
 
   return (
-    <Pressable style={styles.container} onPress={() => router.push('/create-climb')}>
-      <Avatar uri={currentUser.avatarUri} name={currentUser.username} size={40} />
-      <View style={styles.promptBox}>
-        <Text style={styles.promptText}>Log a climb...</Text>
-      </View>
-      <Ionicons name="camera-outline" size={26} color={COLORS.primary} />
+    <Pressable
+      style={({ pressed }) => [styles.button, pressed && styles.pressed]}
+      onPress={() => router.push('/create-climb')}
+      accessibilityRole="button"
+      accessibilityLabel="Log a climb"
+    >
+      <Ionicons name="add" size={18} color={COLORS.onPrimary} />
+      <Text style={styles.text}>Log a Climb</Text>
     </Pressable>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  button: {
     flexDirection: 'row',
     alignItems: 'center',
-    padding: SPACING.sm + 4,
-    margin: SPACING.sm + 4,
-    borderRadius: 12,
-    backgroundColor: COLORS.surface,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: COLORS.border,
+    alignSelf: 'center',
+    gap: SPACING.xs,
+    paddingVertical: SPACING.sm,
+    paddingHorizontal: SPACING.md,
+    marginVertical: SPACING.sm + 4,
+    borderRadius: 999,
+    backgroundColor: COLORS.primary,
   },
-  promptBox: {
-    flex: 1,
-    paddingVertical: 10,
-    paddingHorizontal: 14,
-    marginHorizontal: SPACING.sm,
-    borderRadius: 20,
-    backgroundColor: COLORS.surfaceSunken,
+  pressed: {
+    opacity: 0.8,
   },
-  promptText: {
-    color: COLORS.textMuted,
+  text: {
+    color: COLORS.onPrimary,
+    fontSize: FONT_SIZES.sm,
+    fontWeight: FONT_WEIGHTS.semibold,
   },
 });
