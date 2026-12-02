@@ -11,6 +11,7 @@ import {
   TextInput,
   View,
 } from 'react-native';
+import { PixelCoach } from '@/components/PixelCoach';
 import { COLORS, FONT_SIZES, FONTS, SPACING } from '@/constants/theme';
 import { askCoach, buildClimberSnapshot, CoachError, type CoachMessage } from '@/services/coach';
 import { useAppStore } from '@/store/AppStore';
@@ -126,6 +127,9 @@ export default function Train() {
       />
 
       <View style={styles.inputRow}>
+        <View style={styles.coach} pointerEvents="none">
+          <PixelCoach busy={sending} />
+        </View>
         <TextInput
           style={styles.input}
           placeholder="Ask your coach..."
@@ -323,6 +327,10 @@ const styles = StyleSheet.create({
     borderTopWidth: StyleSheet.hairlineWidth,
     borderTopColor: COLORS.border,
     backgroundColor: COLORS.background,
+  },
+  coach: {
+    // Stand on the bottom edge, in the corner beside the chat box.
+    marginBottom: -SPACING.xs,
   },
   input: {
     flex: 1,
