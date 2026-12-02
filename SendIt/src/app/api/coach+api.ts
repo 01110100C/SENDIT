@@ -1,13 +1,9 @@
-// Server-only API route: POST /api/coach
-//
-// Runs on the Expo server, never in the app bundle, so OPENAI_API_KEY stays secret.
-// The app sends the chat so far plus a snapshot of the climber's profile and logged
-// climbs; this route asks OpenAI for the coach's next reply.
+
 
 import OpenAI from 'openai';
 import type { CoachRequest, CoachResponse } from '@/services/coach';
 
-// Override with OPENAI_MODEL in .env.local to use a different model.
+
 const MODEL = process.env.OPENAI_MODEL || 'gpt-5.5';
 const MAX_HISTORY_MESSAGES = 40;
 const MAX_MESSAGE_CHARS = 4000;
@@ -28,7 +24,6 @@ How to coach:
 
 Formatting: your replies are shown as plain text in a chat bubble on a phone, so do not use Markdown. No #, **, tables, or code blocks. Use short paragraphs, simple "- " bullet lists, and lines like "Week 1:" or "Day 2 (power):" as headings.`;
 
-// Created on first use: the OpenAI client throws at construction if OPENAI_API_KEY is missing.
 let client: OpenAI | null = null;
 
 export async function POST(request: Request) {
@@ -48,7 +43,7 @@ export async function POST(request: Request) {
   if (!messages) return error('Send at least one message, ending with yours.', 400);
 
   try {
-    client ??= new OpenAI(); // reads OPENAI_API_KEY from the server environment
+    client ??= new OpenAI(); 
     const response = await client.responses.create({
       model: MODEL,
       instructions: `${COACH_PROMPT}\n\n${describeClimber(body.climber)}`,
