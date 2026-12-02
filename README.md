@@ -66,6 +66,7 @@ A social app for climbers. Log the climbs you send, share them with the communit
 | **Backend** | [Supabase](https://supabase.com): Postgres database, authentication, and photo storage |
 | **Leaderboard** | [Redis](https://redis.io) sorted sets, one per month, for fast ranking queries |
 | **Maps** | `react-native-maps` (Apple Maps on iOS, Google Maps on Android) |
+| **Training coach** | [OpenAI API](https://platform.openai.com) (`openai` SDK, Responses API) via an Expo Router API route |
 | **Gym search** | [Google Places API](https://developers.google.com/maps/documentation/places/web-service/text-search), with [OpenStreetMap](https://www.openstreetmap.org) as a fallback, and [Zippopotam.us](https://zippopotam.us) for zip code lookup |
 | **Images** | `expo-image` for display, `expo-image-picker` for uploads |
 | **Icons** | `@expo/vector-icons` (Ionicons) |
@@ -113,6 +114,27 @@ The Finder tab uses Google Places to find climbing gyms. Without a key it falls 
 
 4. Restart `npm start`
 
+### Training coach (OpenAI API key)
+
+The Train tab's coach chatbot is powered by the [OpenAI API](https://platform.openai.com) (`gpt-5.5` by default). The key is only read by the server route `src/app/api/coach+api.ts`, so it is never bundled into the app.
+
+1. Create an API key in the [OpenAI dashboard](https://platform.openai.com/api-keys), or reuse one you already have
+2. Add it to `SendIt/.env.local` (no `EXPO_PUBLIC_` prefix, so it stays server-side):
+
+   ```
+   OPENAI_API_KEY=your-key-here
+   # Optional: use a different model
+   # OPENAI_MODEL=gpt-5.5
+   ```
+
+3. Restart `npm start`
+
+In development the app reaches the coach route through the Expo dev server. For production builds, deploy the server (for example with [EAS Hosting](https://docs.expo.dev/eas/hosting/introduction/)) and set its URL as the expo-router `origin` in `app.json` so native apps know where to send requests:
+
+```json
+"plugins": [["expo-router", { "origin": "https://your-deployment.expo.app" }]]
+```
+
 ## Project structure
 
 ```
@@ -129,11 +151,13 @@ SendIt/
     │   │   ├── train.tsx     Training chatbot
     │   │   ├── finder.tsx    Climbing gym finder (map + zip search)
     │   │   └── ranked.tsx    Monthly leaderboard
+    │   ├── api/coach+api.ts  Server route: training coach chat (calls OpenAI)
     │   ├── create-climb.tsx  Log a climb (opens as a modal)
     │   └── post/[id].tsx     Single climb with all comments
     ├── components/           Reusable UI (PostCard, Avatar, TopNavBar, GymMap, ...)
     ├── constants/theme.ts    Colors, spacing, font sizes, grade lists
     ├── constants/ranks.ts    Point rules and rank tiers
+    ├── services/coach.ts     Training coach client (talks to /api/coach)
     ├── services/gyms.ts      Zip code lookup and climbing gym search
     ├── services/leaderboard.ts  Monthly scores and leaderboard
     ├── store/AppStore.tsx    App data and actions
